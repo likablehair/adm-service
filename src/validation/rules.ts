@@ -73,6 +73,8 @@ const H1: DocumentProfile = {
 const H1V6: DocumentProfile = {
   declaration: {
     ...IMPORT_BASE_DECLARATION,
+    invoiceValue: 'optional',
+    currency: 'optional',
     exchangeRate: 'optional',
   },
   party: IMPORT_BASE_PARTY,

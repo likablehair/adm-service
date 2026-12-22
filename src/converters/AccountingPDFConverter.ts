@@ -1800,7 +1800,8 @@ class AccountingPDFConverter {
       const declarationRawJson: DeclarationRawJson =
         await loadDeclarationFromPDF;
       /* eslint-disable @typescript-eslint/no-explicit-any */
-      const accountingEntity: any = {
+      const summaries: { entity: any; documentsNumber: number }[] = [];
+      let accountingEntity: any = {
         statement: {},
         documents: [],
       };
@@ -1814,6 +1815,14 @@ class AccountingPDFConverter {
 
         for (let i = 0; i < pages.length; i++) {
           const page = pages[i];
+          if (i > 0 && startsNewSummary(page)) {
+            summaries.push({
+              entity: accountingEntity,
+              documentsNumber: countNumber,
+            });
+            accountingEntity = { statement: {}, documents: [] };
+            countNumber = 0;
+          }
           if (page.Texts) {
             let documentObject: any = {
               code: '',
@@ -1897,14 +1906,27 @@ class AccountingPDFConverter {
             accountingEntity['documents'].push(documentObject);
           }
         }
+        summaries.push({
+          entity: accountingEntity,
+          documentsNumber: countNumber,
+        });
       } else {
         throw new Error('No Pages found in the PDF.');
       }
 
-      const accountingStatementMapped = this.map(
-        accountingEntity,
-        params.data.seaTaxCodes,
-        countNumber,
+      const mappedSummaries: AccountingStatementMapped[] = [];
+      for (const summary of summaries) {
+        mappedSummaries.push(
+          this.map(
+            summary.entity,
+            params.data.seaTaxCodes,
+            summary.documentsNumber,
+            params.validation,
+          ),
+        );
+      }
+      const accountingStatementMapped = mergeSummaries(
+        mappedSummaries,
         params.validation,
       );
       await cleanUp();
@@ -1915,4 +1937,92 @@ class AccountingPDFConverter {
     }
   }
 }
+
+type AccountingPage = DeclarationRawJson['Pages'][number];
+
+function startsNewSummary(page: AccountingPage): boolean {
+  if (!page.Texts) return false;
+
+  for (const textElement of page.Texts) {
+    const text = decodeURIComponent(textElement.R[0].T).trim();
+    if (text == 'Liquidazione dazi') return true;
+  }
+  return false;
+}
+
+function mergeSummaries(
+  summaries: AccountingStatementMapped[],
+  options?: ValidationOptions,
+): AccountingStatementMapped {
+  if (summaries.length == 1) return summaries[0];
+
+  let merged: AccountingStatementMapped = summaries[0];
+  for (const summary of summaries.slice(1)) {
+    merged = {
+      ...merged,
+      rectificationOrCancellationDate:
+        merged.rectificationOrCancellationDate ||
+        summary.rectificationOrCancellationDate,
+      totalDuties: addAmounts(merged.totalDuties, summary.totalDuties),
+      totalTaxes: addAmounts(merged.totalTaxes, summary.totalTaxes),
+      totalVatToBePaid: addAmounts(
+        merged.totalVatToBePaid,
+        summary.totalVatToBePaid,
+      ),
+      vatExemption: merged.vatExemption || summary.vatExemption,
+      vatExemptionValue: addOptionalAmounts(
+        merged.vatExemptionValue,
+        summary.vatExemptionValue,
+      ),
+      vatExemptionTaxableValue: addOptionalAmounts(
+        merged.vatExemptionTaxableValue,
+        summary.vatExemptionTaxableValue,
+      ),
+      letterOfIntent: merged.letterOfIntent ?? summary.letterOfIntent,
+      taxB00Vat22: addOptionalAmounts(merged.taxB00Vat22, summary.taxB00Vat22),
+      taxB00Vat10: addOptionalAmounts(merged.taxB00Vat10, summary.taxB00Vat10),
+      taxB00Vat04: addOptionalAmounts(merged.taxB00Vat04, summary.taxB00Vat04),
+      taxB00Vat00: addOptionalAmounts(merged.taxB00Vat00, summary.taxB00Vat00),
+      tax931: addOptionalAmounts(merged.tax931, summary.tax931),
+      tax931TaxableValue: addOptionalAmounts(
+        merged.tax931TaxableValue,
+        summary.tax931TaxableValue,
+      ),
+      tax931Quantity: addOptionalAmounts(
+        merged.tax931Quantity,
+        summary.tax931Quantity,
+      ),
+      tax123: addOptionalAmounts(merged.tax123, summary.tax123),
+      tax123TaxableValue: addOptionalAmounts(
+        merged.tax123TaxableValue,
+        summary.tax123TaxableValue,
+      ),
+      tax123Quantity: addOptionalAmounts(
+        merged.tax123Quantity,
+        summary.tax123Quantity,
+      ),
+      taxA30: addOptionalAmounts(merged.taxA30, summary.taxA30),
+      taxA35: addOptionalAmounts(merged.taxA35, summary.taxA35),
+      totalSeaTaxes: addOptionalAmounts(
+        merged.totalSeaTaxes,
+        summary.totalSeaTaxes,
+      ),
+    };
+  }
+
+  return { ...merged, validationIssues: validateAccounting(merged, options) };
+}
+
+function addAmounts(first: number, second: number): number {
+  return Number((first + second).toFixed(2));
+}
+
+function addOptionalAmounts(
+  first: number | undefined,
+  second: number | undefined,
+): number | undefined {
+  if (first == undefined && second == undefined) return undefined;
+  return addAmounts(first ?? 0, second ?? 0);
+}
+
 export default AccountingPDFConverter;

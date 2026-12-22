@@ -168,6 +168,18 @@ export const _cells: {
   },
   {
     entity: 'goods',
+    column: 'requestedRegime17',
+    xRange: [16.125, 16.125],
+    yRange: [22.698, 22.698],
+  },
+  {
+    entity: 'goods',
+    column: 'requestedRegime18',
+    xRange: [16.125, 16.125],
+    yRange: [25.698, 25.698],
+  },
+  {
+    entity: 'goods',
     column: 'previousRegime1',
     xRange: [28.25, 28.25],
     yRange: [21.698, 21.698],
@@ -261,6 +273,18 @@ export const _cells: {
     column: 'previousRegime16',
     xRange: [28.25, 28.25],
     yRange: [28.198, 28.198],
+  },
+  {
+    entity: 'goods',
+    column: 'previousRegime17',
+    xRange: [28.25, 28.25],
+    yRange: [22.698, 22.698],
+  },
+  {
+    entity: 'goods',
+    column: 'previousRegime18',
+    xRange: [28.25, 28.25],
+    yRange: [25.698, 25.698],
   },
 
   {
@@ -446,6 +470,18 @@ export const _cells: {
   },
   {
     entity: 'goods',
+    column: 'statisticValue17',
+    xRange: [16.125, 16.125],
+    yRange: [21.041, 21.041],
+  },
+  {
+    entity: 'goods',
+    column: 'statisticValue18',
+    xRange: [16.125, 16.125],
+    yRange: [24.041, 24.041],
+  },
+  {
+    entity: 'goods',
     column: 'netWeight1',
     xRange: [28.25, 28.25],
     yRange: [20.885, 20.885],
@@ -542,6 +578,18 @@ export const _cells: {
   },
   {
     entity: 'goods',
+    column: 'netWeight17',
+    xRange: [28.25, 28.25],
+    yRange: [21.885, 21.885],
+  },
+  {
+    entity: 'goods',
+    column: 'netWeight18',
+    xRange: [28.25, 28.25],
+    yRange: [24.885, 24.885],
+  },
+  {
+    entity: 'goods',
     column: 'ncCode1',
     xRange: [16.125, 16.125],
     yRange: [19.229, 19.229],
@@ -635,6 +683,18 @@ export const _cells: {
     column: 'ncCode16',
     xRange: [16.125, 16.125],
     yRange: [25.729, 25.729],
+  },
+  {
+    entity: 'goods',
+    column: 'ncCode17',
+    xRange: [16.125, 16.125],
+    yRange: [20.229, 20.229],
+  },
+  {
+    entity: 'goods',
+    column: 'ncCode18',
+    xRange: [16.125, 16.125],
+    yRange: [23.229, 23.229],
   },
   {
     entity: 'goods',

@@ -1,3 +1,5 @@
+import https from 'https';
+import fetch from 'node-fetch';
 import { parseStringPromise } from 'xml2js';
 
 export type BaseXMLSignatureEnvelopeParams = {
@@ -195,6 +197,7 @@ export default class ArubaSignatureManager {
           'Content-Type': 'text/xml;charset=UTF-8',
         },
         body: params.soapEnvelope,
+        agent: new https.Agent({ keepAlive: false }),
       });
 
       const xmlResponse = await response.text();

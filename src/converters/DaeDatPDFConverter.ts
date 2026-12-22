@@ -95,6 +95,8 @@ export interface DaeDatJson {
     statisticValue14: string;
     statisticValue15: string;
     statisticValue16: string;
+    statisticValue17: string;
+    statisticValue18: string;
     netWeight1: string;
     netWeight2: string;
     netWeight3: string;
@@ -111,6 +113,8 @@ export interface DaeDatJson {
     netWeight14: string;
     netWeight15: string;
     netWeight16: string;
+    netWeight17: string;
+    netWeight18: string;
     ncCode1: string;
     ncCode2: string;
     ncCode3: string;
@@ -127,6 +131,8 @@ export interface DaeDatJson {
     ncCode14: string;
     ncCode15: string;
     ncCode16: string;
+    ncCode17: string;
+    ncCode18: string;
     description1: string;
     description2: string;
     description3: string;
@@ -151,6 +157,8 @@ export interface DaeDatJson {
     requestedRegime14: string;
     requestedRegime15: string;
     requestedRegime16: string;
+    requestedRegime17: string;
+    requestedRegime18: string;
     previousRegime1: string;
     previousRegime2: string;
     previousRegime3: string;
@@ -167,6 +175,8 @@ export interface DaeDatJson {
     previousRegime14: string;
     previousRegime15: string;
     previousRegime16: string;
+    previousRegime17: string;
+    previousRegime18: string;
     dynamicDocuments: string;
     dynamicAddDocs: string;
   }[];
@@ -283,9 +293,13 @@ class DaeDatPDFConverter {
         good.statisticValue14?.trim() ||
         good.statisticValue15?.trim() ||
         good.statisticValue16?.trim() ||
+        good.statisticValue17?.trim() ||
+        good.statisticValue18?.trim() ||
         '';
 
       const netWeight =
+        good.netWeight18?.trim() ||
+        good.netWeight17?.trim() ||
         good.netWeight16?.trim() ||
         good.netWeight15?.trim() ||
         good.netWeight14?.trim() ||
@@ -321,6 +335,8 @@ class DaeDatPDFConverter {
         good.ncCode14?.trim() ||
         good.ncCode15?.trim() ||
         good.ncCode16?.trim() ||
+        good.ncCode17?.trim() ||
+        good.ncCode18?.trim() ||
         '';
 
       ncCode = ncCode.replace(/[\s/]/g, '').slice(0, 8);
@@ -348,6 +364,8 @@ class DaeDatPDFConverter {
         good.requestedRegime14?.trim() ||
         good.requestedRegime15?.trim() ||
         good.requestedRegime16?.trim() ||
+        good.requestedRegime17?.trim() ||
+        good.requestedRegime18?.trim() ||
         '';
 
       const previousRegime =
@@ -367,6 +385,8 @@ class DaeDatPDFConverter {
         good.previousRegime14?.trim() ||
         good.previousRegime15?.trim() ||
         good.previousRegime16?.trim() ||
+        good.previousRegime17?.trim() ||
+        good.previousRegime18?.trim() ||
         '';
 
       const customsRegime = `${requestedRegime}${previousRegime}`;

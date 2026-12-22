@@ -359,18 +359,18 @@ describe('validateImportDeclaration', () => {
     ).toBe(true);
   });
 
-  test('H1v6 wants the invoice value but not the exchange rate', () => {
+  test('H1v6 accepts no invoice value, currency or exchange rate', () => {
     const issues = validateImportDeclaration(
       declaration({
         track: 'H1v6',
         invoiceValue: undefined,
+        currency: '',
         exchangeRate: undefined,
       }),
     );
 
-    expect(
-      issues.some((i) => i.field === 'invoiceValue' && i.reason === 'missing'),
-    ).toBe(true);
+    expect(issues.some((i) => i.field === 'invoiceValue')).toBe(false);
+    expect(issues.some((i) => i.field === 'currency')).toBe(false);
     // Da agosto 2026 ADM non lo stampa piu' su questo tracciato.
     expect(issues.some((i) => i.field === 'exchangeRate')).toBe(false);
   });

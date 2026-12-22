@@ -232,7 +232,7 @@ export default abstract class BaseRequest<T> {
         pfx: params.security.admCertificate.file,
         passphrase: params.security.admCertificate.passphrase,
         host: 'interop.adm.gov.it',
-        keepAlive: true,
+        keepAlive: false,
       });
 
       const response = await fetch(this._httpsUrl, {
@@ -248,30 +248,14 @@ export default abstract class BaseRequest<T> {
 
       const xmlResponse = await response.text();
 
-      const jsonData: ProcessResponseFromXML = await parseStringPromise(
-        xmlResponse,
-        {
-          explicitArray: false,
-        },
-      );
+      const output = await readAdmOutput(xmlResponse, response.status);
 
-      const IUT =
-        jsonData['soapenv:Envelope']['soapenv:Body']['ns2:Output']['ns2:IUT'];
-      const dataRegistrazione =
-        jsonData['soapenv:Envelope']['soapenv:Body']['ns2:Output'][
-          'ns2:dataRegistrazione'
-        ];
-      const data =
-        jsonData['soapenv:Envelope']['soapenv:Body']['ns2:Output']['ns2:data'];
+      const IUT = output['ns2:IUT'];
+      const dataRegistrazione = output['ns2:dataRegistrazione'];
+      const data = output['ns2:data'];
       const esito = {
-        codice:
-          jsonData['soapenv:Envelope']['soapenv:Body']['ns2:Output'][
-            'ns2:esito'
-          ]['ns2:codice'],
-        messaggio:
-          jsonData['soapenv:Envelope']['soapenv:Body']['ns2:Output'][
-            'ns2:esito'
-          ]['ns2:messaggio'],
+        codice: output['ns2:esito']['ns2:codice'],
+        messaggio: output['ns2:esito']['ns2:messaggio'],
       };
       const xml = xmlResponse;
 
@@ -313,4 +297,36 @@ export default abstract class BaseRequest<T> {
       throw localError;
     }
   }
+}
+
+type AdmOutput =
+  ProcessResponseFromXML['soapenv:Envelope']['soapenv:Body']['ns2:Output'];
+
+async function readAdmOutput(
+  xmlResponse: string,
+  httpStatus: number,
+): Promise<AdmOutput> {
+  let parsed: ProcessResponseFromXML | undefined;
+  try {
+    parsed = await parseStringPromise(xmlResponse, { explicitArray: false });
+  } catch {
+    parsed = undefined;
+  }
+
+  const output = parsed?.['soapenv:Envelope']?.['soapenv:Body']?.['ns2:Output'];
+  if (!output) {
+    throw new Error(
+      `ADM replied without the expected Output (HTTP ${httpStatus}): ${readableText(xmlResponse)}`,
+    );
+  }
+  return output;
+}
+
+function readableText(reply: string): string {
+  const text = reply
+    .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > 200 ? `${text.slice(0, 200)}…` : text;
 }
