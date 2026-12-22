@@ -118,6 +118,15 @@ export type AdmDeclarationMapped = {
   exchangeRate: number | undefined;
   incoterm: string;
   originCountryAlpha2: string;
+  representative?: {
+    type: 'direct' | 'indirect';
+    identifier: string;
+    companyName: string;
+    address: string;
+    postalCode: string;
+    city: string;
+    country: string;
+  };
   supplier: {
     companyName: string;
     vatNumber: string;
@@ -228,6 +237,7 @@ export default class XMLConverter {
       exchangeRate: undefined,
       incoterm: '',
       originCountryAlpha2: '',
+      representative: mapRepresentative(intestazione.Parti),
       supplier: {
         companyName: esportatore.Nome,
         vatNumber: '',
@@ -334,3 +344,25 @@ export default class XMLConverter {
     }
   }
 }
+
+function mapRepresentative(
+  parti: Dichiarazione['Messaggio']['DichiarazioneH1']['DatiH1']['IntestazioneH1']['Parti'],
+): AdmDeclarationMapped['representative'] {
+  const type = REPRESENTATIVE_TYPES[parti.QualificaRappresentante];
+  if (!type) return undefined;
+
+  return {
+    type,
+    identifier: parti.IdentificativoRappresentante?.trim() || '',
+    companyName: '',
+    address: '',
+    postalCode: '',
+    city: '',
+    country: '',
+  };
+}
+
+const REPRESENTATIVE_TYPES: Record<string, 'direct' | 'indirect'> = {
+  '2': 'direct',
+  '3': 'indirect',
+};

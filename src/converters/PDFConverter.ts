@@ -167,6 +167,7 @@ export interface DeclarationJson {
     postalCode7: string;
     postalCode8: string;
   };
+  representative?: Record<string, string>;
   goods: {
     nr: string;
     goodCodeString: string;
@@ -290,12 +291,26 @@ const GOOD_DESCRIPTION_COLUMNS = columnsInReadingOrder(
   'goods',
   'description',
 );
+const REPRESENTATIVE_COLUMNS = {
+  label: columnsInReadingOrder(_cells, 'representative', 'label'),
+  identifier: columnsInReadingOrder(_cells, 'representative', 'identifier'),
+  companyName: columnsInReadingOrder(_cells, 'representative', 'companyName'),
+  address: columnsInReadingOrder(_cells, 'representative', 'address'),
+  postalCode: columnsInReadingOrder(_cells, 'representative', 'postalCode'),
+  city: columnsInReadingOrder(_cells, 'representative', 'city'),
+  country: columnsInReadingOrder(_cells, 'representative', 'country'),
+};
+const REPRESENTATIVE_TYPES: Record<string, 'direct' | 'indirect'> = {
+  'Rappresentante Diretto': 'direct',
+  'Rappresentante Indiretto': 'indirect',
+};
 
 class PDFConverter {
   private getMappedPosition(
     x: number,
     y: number,
     isMappingDocuments: boolean,
+    isFirstPage: boolean,
   ): { entity?: string; column?: string } {
     const _x = x.toFixed(3);
     const _y = y.toFixed(3);
@@ -304,6 +319,8 @@ class PDFConverter {
     _cells[Number(_xy)] = { xRange: [x, x], yRange: [y, y] };
 
     for (const cell in _cells) {
+      if (isFirstPage && _cells[cell].entity == 'goods') continue;
+
       if (isMappingDocuments || _cells[cell].entity != 'documents') {
         if (Object.prototype.hasOwnProperty.call(_cells, cell)) {
           const { xRange, yRange, entity, column } = _cells[cell];
@@ -477,6 +494,8 @@ class PDFConverter {
     const track = input.declaration?.track || '';
     const mrn = input.declaration?.mrn || '';
     const version = input.declaration?.version || '';
+
+    const representative = this.mapRepresentative(input.representative);
 
     const goods = input.goods
       ?.map((good) => {
@@ -664,6 +683,7 @@ class PDFConverter {
       exchangeRate,
       incoterm,
       originCountryAlpha2,
+      representative,
       track,
       supplier,
       goods: numberedGoods,
@@ -671,6 +691,25 @@ class PDFConverter {
       validationIssues,
     });
   }
+
+  private mapRepresentative(
+    cells: Record<string, string> | undefined,
+  ): AdmDeclarationMapped['representative'] {
+    const label = readCells(cells, REPRESENTATIVE_COLUMNS.label);
+    const type = REPRESENTATIVE_TYPES[label];
+    if (!type) return undefined;
+
+    return {
+      type,
+      identifier: readCells(cells, REPRESENTATIVE_COLUMNS.identifier),
+      companyName: readCells(cells, REPRESENTATIVE_COLUMNS.companyName),
+      address: readCells(cells, REPRESENTATIVE_COLUMNS.address),
+      postalCode: readCells(cells, REPRESENTATIVE_COLUMNS.postalCode),
+      city: readCells(cells, REPRESENTATIVE_COLUMNS.city),
+      country: readCells(cells, REPRESENTATIVE_COLUMNS.country),
+    };
+  }
+
   public async run(params: {
     data: { path: string } | { buffer: Buffer };
     validation?: ValidationOptions;
@@ -770,6 +809,7 @@ class PDFConverter {
                   textElement.x,
                   textElement.y,
                   isMappingDocuments,
+                  i == 0,
                 );
 
               if (!mappedPosition.column || !text.trim()) {
@@ -918,4 +958,12 @@ class PDFConverter {
     }
   }
 }
+
+function readCells(
+  cells: Record<string, string> | undefined,
+  columns: string[],
+): string {
+  return convertArrayToString(columns.map((column) => cells?.[column]));
+}
+
 export default PDFConverter;
